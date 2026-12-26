@@ -27,7 +27,7 @@ let sm = 0; try { sm = (fs.readFileSync(dir + 'sitemap.xml', 'utf8').match(/<loc
 const tx = h => (h.match(/<div class="x-sp">([\s\S]*)<\/div>\s*<\/main>/) || [, h])[1].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const sh = t => { const w = t.split(' '); const s = new Set(); for (let i = 0; i + 4 < w.length; i++) s.add(w.slice(i, i + 5).join(' ')); return s; };
 const ov = [];
-const regs = html.filter(f => f.startsWith('region/'));
+const regs = html.filter(f => f.startsWith('region/') || f.startsWith('area/'));
 for (const r of regs.filter((x, i) => i % 6 === 0)) {
   const h = fs.readFileSync(dir + r, 'utf8');
   const sch = [...new Set([...h.matchAll(/href="\/(school\/[^"]+)"/g)].map(m => m[1]))].slice(0, 8);
@@ -35,7 +35,10 @@ for (const r of regs.filter((x, i) => i % 6 === 0)) {
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const inter = [...S[i]].filter(x => S[j].has(x)).length; ov.push(Math.round(inter / Math.min(S[i].size, S[j].size) * 100)); }
 }
 ov.sort((a, b) => a - b);
-console.log(JSON.stringify({
+// 다른 사이트와 같은 학교 페이지 겹침 (GEN_CMP=다른 사이트 폴더)
+let cross = null; const cmp = process.env.GEN_CMP && process.env.GEN_CMP.replace(/\\/g, '/').replace(/\/?$/, '/');
+if (cmp) { const cs = []; const sch = html.filter(f => f.startsWith('school/')); for (let i = 0; i < sch.length; i += 40) { const f = sch[i]; if (!fs.existsSync(cmp + f)) continue; const A = sh(tx(fs.readFileSync(dir + f, 'utf8'))), B = sh(tx(fs.readFileSync(cmp + f, 'utf8'))); const inter = [...A].filter(x => B.has(x)).length; cs.push(Math.round(inter / Math.min(A.size, B.size) * 100)); } cs.sort((a, b) => a - b); cross = cs.length ? { pairs: cs.length, median: cs[cs.length >> 1], p90: cs[Math.floor(cs.length * 0.9)], max: cs[cs.length - 1] } : null; }
+console.log(JSON.stringify({ cross,
   html: html.length, sitemap: sm, noindex: noidx.length,
   brokenLinks: Object.keys(broken).length, brokenSample: Object.entries(broken).slice(0, 5).map(([u, l]) => u + ' <- ' + l[0] + ' (' + l.length + ')'),
   dupTitles: dupT.length, dupSample: dupT.slice(0, 3).map(([t, l]) => t + ' :: ' + l.slice(0, 3).join(',')),

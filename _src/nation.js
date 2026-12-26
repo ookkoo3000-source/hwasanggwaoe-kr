@@ -125,6 +125,7 @@ ${faqHtml(faq)}${endHtml('우리 아이 학교 일정에 맞춰 준비해요', '
 };
 
 globalThis.NATION = {
+  load, ORDER, PSLUG,
   prepare: async (key = 'hwasang') => {
     const { L, byReg } = await load();
     const B = SITES[key]; const o = { origin: B.origin, siteName: B.name };

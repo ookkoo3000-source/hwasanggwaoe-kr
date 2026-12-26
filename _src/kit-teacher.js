@@ -4,7 +4,7 @@
 (() => {
 const { SRC } = KIT;
 const C = KIT.sites.teacher;
-C.nav = [['/check.html', '신고 확인'], ['/fee-guide.html', '과외비·환불'], ['/safety.html', '방문 안전'], ['/choose.html', '첫 수업 체크'], ['/contact.html', '상담 신청']];
+C.nav = [['/schools.html', '학교별 방문과외'], ['/check.html', '신고 확인'], ['/fee-guide.html', '과외비·환불'], ['/safety.html', '방문 안전'], ['/choose.html', '첫 수업 체크'], ['/contact.html', '상담 신청']];
 const L = (a) => 'https://www.law.go.kr/법령/학원의설립ㆍ운영및과외교습에관한법률/' + a;
 const LV = (a) => 'https://www.law.go.kr/법령/학원의설립ㆍ운영및과외교습에관한법률시행령/' + a;
 const LR = (a) => 'https://www.law.go.kr/법령/학원의설립ㆍ운영및과외교습에관한법률시행규칙/' + a;
