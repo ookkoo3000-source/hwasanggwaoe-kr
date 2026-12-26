@@ -27,10 +27,10 @@ let sm = 0; try { sm = (fs.readFileSync(dir + 'sitemap.xml', 'utf8').match(/<loc
 const tx = h => (h.match(/<div class="x-sp">([\s\S]*)<\/div>\s*<\/main>/) || [, h])[1].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const sh = t => { const w = t.split(' '); const s = new Set(); for (let i = 0; i + 4 < w.length; i++) s.add(w.slice(i, i + 5).join(' ')); return s; };
 const ov = [];
-const regs = html.filter(f => f.startsWith('region/') || f.startsWith('area/'));
+const regs = html.filter(f => /^(region|area)\/[a-z]+-/.test(f));
 for (const r of regs.filter((x, i) => i % 6 === 0)) {
   const h = fs.readFileSync(dir + r, 'utf8');
-  const sch = [...new Set([...h.matchAll(/href="\/(school\/[^"]+)"/g)].map(m => m[1]))].slice(0, 8);
+  const sch = [...new Set([...h.matchAll(/href="\/(school\/[^"\/]+\.html)"/g)].map(m => m[1].replace(/\.html$/, process.env.QA_SUB ? '/' + process.env.QA_SUB + '.html' : '.html')))].filter(f => fs.existsSync(dir + f)).slice(0, 8);
   const S = sch.map(f => sh(tx(fs.readFileSync(dir + f, 'utf8'))));
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const inter = [...S[i]].filter(x => S[j].has(x)).length; ov.push(Math.round(inter / Math.min(S[i].size, S[j].size) * 100)); }
 }
