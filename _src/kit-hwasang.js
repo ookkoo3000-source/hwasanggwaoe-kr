@@ -4,7 +4,7 @@
 (() => {
 const { SRC } = KIT;
 const C = KIT.sites.hwasang;
-C.nav = [['/elementary.html', '초등'], ['/middle.html', '중등'], ['/high.html', '고등'], ['/reform-2028.html', '2028 대입'], ['/how.html', '수업 방식'], ['/contact.html', '상담 신청']];
+C.nav = [['/elementary.html', '초등'], ['/middle.html', '중등'], ['/high.html', '고등'], ['/schools.html', '학교 찾기'], ['/reform-2028.html', '2028 대입'], ['/how.html', '수업 방식'], ['/contact.html', '상담 신청']];
 const KG = 'https://www.sen.go.kr/component/file/ND_fileDownload.do?q_fileId=0a556d6a-a79e-4e55-ab4e-2962640c8d8f&q_fileSn=2095913';
 const H555 = 'https://star.moe.go.kr/web/contents/m20103.do?id=108056&schM=view';
 const M12 = 'https://star.moe.go.kr/afile/fileDownload/vMLmn?bdId=107749&menuName=m21100';

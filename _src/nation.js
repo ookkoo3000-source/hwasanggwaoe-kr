@@ -131,6 +131,7 @@ globalThis.NATION = {
     const byProv = {}; for (const [reg, list] of Object.entries(byReg)) (byProv[list[0].prov] ||= []).push([reg, list]);
     const slugOf = Object.fromEntries(L.map(s => [s.code, SCHOOL.slug(s)]));
     const pages = [() => natPage(o, byProv, L)];
+    globalThis.NATION_PROVS = ORDER.filter(p => byProv[p]).map(p => [p + ' ' + byProv[p].reduce((a, r) => a + r[1].length, 0) + '곳', byProv[p].length === 1 ? '/region/' + byProv[p][0][0] + '.html' : '/region/' + PSLUG[p] + '.html']);
     for (const [prov, regs] of Object.entries(byProv)) {
       const provPath = regs.length > 1 ? 'region/' + PSLUG[prov] + '.html' : null;
       if (provPath) pages.push(() => provPage(o, prov, regs));
@@ -152,6 +153,8 @@ globalThis.NATION = {
     const out = SITES[key].out; let n = 0;
     for (const f of NATION_NOINDEX || []) { try { let h = await fs.readFile(out + f, 'utf8'); if (!h.includes('noindex')) { h = h.replace('<head>', '<head><meta name="robots" content="noindex,follow">'); await fs.writeFile(out + f, h); n++; } } catch (e) {} }
     try { const drop = new Set((NATION_NOINDEX || []).map(f => '/' + f)); let sm = await fs.readFile(out + 'sitemap.xml', 'utf8'); sm = sm.replace(/\s*<url><loc>[^<]*?(\/school\/[^<]+)<\/loc>.*?<\/url>/g, (m, p) => drop.has(p) ? '' : m); await fs.writeFile(out + 'sitemap.xml', sm); } catch (e) {}
+    // 중등 페이지에 학교 찾기 블록
+    try { let h = await fs.readFile(out + 'middle.html', 'utf8'); if (!h.includes('id="find-school"')) { const st = NATION_STAT; const blk = '<section class="x-blk" id="find-school"><div class="wrap"><div class="x-sh"><span>SCHOOLS</span><h2>우리 학교 시험 일정 찾기</h2><p>전국 중학교 ' + st.schools + '곳의 2026학년도 시험 일정과 학년별 주당 수업 시간을 나이스 자료로 정리했어요.</p></div><div class="x-chips2">' + (NATION_PROVS || []).map(([n, href]) => '<a href="' + href + '">' + n + '</a>').join('') + '</div><p style="margin-top:18px"><a class="x-btn s" href="/schools.html">전국 중학교 전체 보기 →</a></p></div></section>'; const at = h.indexOf('<section class="x-end"'); h = at > 0 ? h.slice(0, at) + blk + h.slice(at) : h.replace('</main>', blk + '</main>'); await fs.writeFile(out + 'middle.html', h); } } catch (e) {}
     return { noindex: n };
   },
 };
