@@ -1,5 +1,5 @@
 /* 화상과외.kr 공통 스크립트 */
-var CHANNEL_PLUGIN_KEY = ""; // 채널톡 플러그인 키 (새 채널 생성 후 입력)
+var CHANNEL_PLUGIN_KEY = "e71221da-38d1-4902-9b5b-a5f506cf66db"; // 채널톡 플러그인 키 (새 채널 생성 후 입력)
 var FORM_ENDPOINT = "https://formsubmit.co/ajax/ookkoo12@naver.com";
 (function(){
   var b=document.querySelector('.menu-btn'),n=document.querySelector('nav.gnb');
