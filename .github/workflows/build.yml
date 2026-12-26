@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 22
       - name: Build site
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: node _src/run.cjs hwasang --out _out
       - name: Copy images
         run: |
