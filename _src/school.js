@@ -90,13 +90,15 @@ ${S.hp ? `<p class="x-src">${SRC(S.hp.startsWith('http') ? S.hp : 'http://' + S.
 
 const secExams = (S, F) => {
   if (!F.ex.length) return `<section class="x-blk x-white"><div class="wrap"><div class="x-sh"><span>EXAMS</span><h2>${F.sn} 시험 일정</h2><p>${S.name}는 나이스 학사일정에 정기고사 날짜를 올리지 않았어요(2026학년도 기준, 등록된 일정 ${S.evCount}건). 시험 날짜는 학교 홈페이지 학사일정이나 가정통신문으로 확인하세요. 상담 때 받은 날짜를 기준으로 준비 일정을 짜 드려요.</p></div></div></section>`;
-  const rows = F.ex.map(x => [x.sem + '학기', x.kind, x.grades, md(x.start) + (x.end !== x.start ? ' ~ ' + md(x.end) : ''), minus(x.start, 21) + '부터']);
+  const xd = (x) => (S.exams || []).filter(([d, n]) => n.replace(/\s+/g, '') === x.n && d >= x.start && d <= x.end).length || 1;
+  const rows = F.ex.map(x => [x.sem + '학기', x.kind, x.grades === '학년 표시 없음' ? '전 학년' : x.grades, md(x.start) + (x.end !== x.start ? ' ~ ' + md(x.end) : '') + ' (' + xd(x) + '일)', minus(x.start, 21) + '부터']);
+  const totD = new Set((S.exams || []).map(e => e[0])).size;
   const notes = [];
   const sem1 = F.ex.filter(x => x.sem === 1); if (sem1.length && sem1.every(x => !/1/.test(x.grades) && x.grades !== '학년 표시 없음')) { const f1 = F.ex.find(x => x.sem === 2 && (/1/.test(x.grades) || x.grades === '학년 표시 없음')); notes.push('1학년은 1학기 정기고사가 나이스 일정에 없어요.' + (f1 ? ` 첫 정기고사는 2학기 ${md(f1.start)}이에요.` : '')); }
   if (!F.ex.some(x => x.sem === 1 && x.kind === '중간고사')) notes.push('1학기 중간고사는 나이스 일정에 없어요. 학교 평가계획으로 확인하세요.');
   if (F.g3late) notes.push(`3학년 2학기 기말이 ${md(F.g3late.start)}이라 3학년은 9월부터 준비를 시작해야 해요.`);
-  return `<section class="x-blk x-white"><div class="wrap"><div class="x-sh"><span>EXAMS</span><h2>${F.sn} 2026학년도 시험 일정</h2><p>${vacLine(S) ? vacLine(S) + '. ' : ''}준비 시작은 3주 전 기준 예시예요.</p></div>
-<div class="x-tw"><table class="x-tbl"><thead><tr><th>학기</th><th>시험</th><th>대상</th><th>날짜</th><th>준비 시작 (예시)</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  return `<section class="x-blk x-white"><div class="wrap"><div class="x-sh"><span>EXAMS</span><h2>${F.sn} 2026학년도 시험 일정</h2><p>${vacLine(S) ? vacLine(S) + '. ' : ''}정기고사 ${F.ex.length}회, 시험 보는 날은 1년에 모두 ${totD}일이에요.</p></div>
+<div class="x-tw"><table class="x-tbl"><thead><tr><th>학기</th><th>시험</th><th>대상</th><th>날짜</th><th>3주 전</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 ${notes.length ? `<ul class="x-notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : ''}
 </div></section>`;
 };
@@ -126,10 +128,10 @@ ${card('국어', `${F.w['국어'] > F.w['수학'] ? '수학보다 시간이 많�
 };
 
 const secEvents = (S, F) => {
-  const E = (S.evs || []).slice(0, 9); if (E.length < 3) return '';
+  const EV0 = (S.evs || []).filter(e => !/개학|입학|종업|방학|재량휴업|수능|수학능력|학력평가|대체공휴|휴업/.test(e[1])); const E = (EV0.filter(e => /체육|축제|예술제|한마당|수학여행|테마|수련|현장체험|교류|발표|합창|스포츠|졸업|캠프|박람회|토론|과학|독서|공개|총회/.test(e[1])).length >= 4 ? EV0.filter(e => /체육|축제|예술제|한마당|수학여행|테마|수련|현장체험|교류|발표|합창|스포츠|졸업|캠프|박람회|토론|과학|독서|공개|총회/.test(e[1])) : EV0).slice(0, 9); if (E.length < 3) return '';
   const trip = E.find(e => /수학여행|수련/.test(e[1])), sport = E.find(e => /체육|스포츠/.test(e[1])), fest = E.find(e => /축제|한마당|예술제|축전/.test(e[1]));
   const line = [trip ? `${trip[1]}은 ${md(trip[0])}` : '', sport ? `${sport[1]}는 ${md(sport[0])}` : '', fest ? `${fest[1]}는 ${md(fest[0])}` : ''].filter(Boolean).join(', ');
-  return `<section class="x-blk x-white"><div class="wrap"><div class="x-sh"><span>CALENDAR</span><h2>${F.sn} 2026학년도 주요 행사</h2><p>${line ? line + '였어요. ' : ''}${S.days ? '재량휴업일은 ' + S.days + '일이에요. ' : ''}시험 전후 행사가 있으면 그 주는 진도를 미리 당겨요.</p></div>
+  return `<section class="x-blk x-white"><div class="wrap"><div class="x-sh"><span>CALENDAR</span><h2>${F.sn} 2026학년도 주요 행사</h2><p>${line ? line + '였어요. ' : ''}${S.days ? '재량휴업일은 ' + S.days + '일이에요. ' : ''}등록된 일정은 모두 ${S.evCount}건이에요.</p></div>
 <div class="x-tw"><table class="x-tbl"><thead><tr><th>날짜</th><th>행사</th></tr></thead><tbody>${E.map(e => `<tr><td>${md(e[0])}</td><td>${e[1]}</td></tr>`).join('')}</tbody></table></div></div></section>`;
 };
 
@@ -141,13 +143,13 @@ const secNear = (S, F, opt = {}) => {
   const own = w.find(p => p.code === S.code);
   const pos = !own ? `${S.name}는 2학기 기말 날짜가 나이스에 없어요.` : P.later === 0 ? `${jo(F.sn, '은', '는')} ${gname}에서 2학기 기말이 가장 늦은 학교예요(${md(own.fin)}). 가장 빠른 학교보다 ${Math.round((new Date(own.fin.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')) - new Date(P.first.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))) / 864e5)}일 늦어요.` : P.earlier === 0 ? `${jo(F.sn, '은', '는')} ${gname}에서 2학기 기말이 가장 빠른 편이에요(${md(own.fin)}).` : `${F.sn}보다 먼저 기말을 본 학교는 ${P.earlier}곳, 같은 날 시작한 학교는 ${P.sameDay - 1}곳, 늦게 본 학교는 ${P.later}곳이에요.`;
   return `<section class="x-blk"><div class="wrap"><div class="x-sh"><span>NEARBY</span><h2>${gname} ${KND(S)} 2학기 기말 비교</h2><p>${gname} ${KND(S)} ${P.total}곳 중 ${P.withFin}곳이 나이스에 1·2학년 2학기 기말 날짜를 올렸어요. ${pos}</p></div>
-<div class="x-tw"><table class="x-tbl"><thead><tr><th>학교</th><th>2학기 기말 시작</th><th>구분</th></tr></thead><tbody>${(() => { const i = w.findIndex(p => p.code === S.code); if (i < 0) return w.slice(0, 3); const a = Math.max(0, i - 2); return w.slice(a, a + 5); })().map(p => `<tr${p.code === S.code ? ' style="background:#fff3e8;font-weight:700"' : ''}><td>${nm(p)}</td><td>${md(p.fin)}</td><td>${p.fond} · ${gender(p.coedu)}</td></tr>`).join('')}</tbody></table></div>
+<div class="x-tw"><table class="x-tbl"><thead><tr><th>학교</th><th>2학기 기말 시작</th><th>${jo(F.sn, '과', '와')} 차이</th></tr></thead><tbody>${(() => { const i = w.findIndex(p => p.code === S.code); if (i < 0) return w.slice(0, 3); const a = Math.max(0, i - 2); return w.slice(a, a + 5); })().map(p => `<tr${p.code === S.code ? ' style="background:#fff3e8;font-weight:700"' : ''}><td>${nm(p)}</td><td>${md(p.fin)}</td><td>${!own || p.code === S.code ? '-' : (() => { const g = Math.round((new Date(p.fin.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')) - new Date(own.fin.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))) / 864e5); return g === 0 ? '같은 날' : Math.abs(g) + '일 ' + (g > 0 ? '늦음' : '빠름'); })()}</td></tr>`).join('')}</tbody></table></div>
 <p class="x-src">3학년만 보는 시험 제외 · ${opt.guHref ? `<a href="${opt.guHref}">${gname} ${KND(S)} ${P.total}곳 전체 보기 →</a>` : `앞뒤 학교만 표시`}</p></div></section>`;
 };
 
 const faqOf = (S, F) => {
   const q = [];
-  q.push([`${F.sn} 시험은 보통 언제 봐요?`, F.ex.length ? `2026학년도에는 ${F.ex.map(x => `${x.sem}학기 ${x.kind}(${x.grades}) ${md(x.start)}`).join(', ')}에 봤어요. 나이스에 학교가 올린 날짜예요.` : `${S.name}는 나이스에 시험 일정을 올리지 않았어요. 학교 홈페이지 학사일정이나 가정통신문을 확인하세요.`]);
+  q.push([`${F.sn} 시험은 보통 언제 봐요?`, F.ex.length ? `2026학년도에는 ${F.ex.map(x => `${x.sem}학기 ${x.kind}${x.grades === '학년 표시 없음' ? '' : '(' + x.grades + ')'} ${md(x.start)}`).join(', ')}에 봤어요. 나이스에 학교가 올린 날짜예요.` : `${S.name}는 나이스에 시험 일정을 올리지 않았어요. 학교 홈페이지 학사일정이나 가정통신문을 확인하세요.`]);
   if (F.hw) q.push([`${F.sn} 2학년은 수학을 주 몇 시간 배워요?`, `${F.sn} 2학년은 수학 주 ${F.w['수학']}시간이에요(1학년 ${(S.hours || {})[1]?.['수학'] || '-'}, 3학년 ${(S.hours || {})[3]?.['수학'] || '-'}).`]);
   if (F.el.length) q.push([`${F.sn}에는 어떤 선택 과목이 있어요?`, `${jo(F.el.join(', '), '이', '가')} 있어요.`]);
   if (S.peerStat && S.peerStat.withFin && S.peerStat.rank) q.push([`${GL(S)} 다른 ${KND(S)}보다 시험이 빨라요?`, `2026학년도 2학기 기말(1·2학년) 기준으로 ${GL(S)} ${S.peerStat.withFin}곳 중 ${F.sn}보다 먼저 본 학교가 ${S.peerStat.earlier}곳, 늦게 본 학교가 ${S.peerStat.later}곳이에요.`]);
